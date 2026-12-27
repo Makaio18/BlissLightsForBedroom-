@@ -1,107 +1,120 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b1013"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sky Remote</title>
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0c1024">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sky Remote"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0b1013;--card:#141b1f;--raise:#1e272c;--line:#2a353b;--text:#e9eff1;--dim:#93a3aa;--laser:#6df09a;--ink:#07210f;--warn:#ffb86b}
+:root{--bg:#0c1024;--panel:#171d3a;--glass:rgba(214,222,255,.09);--line:rgba(214,222,255,.16);--text:#f5f1e8;--dim:#aeb5d3;--a:#8fa6ff;--ink:#0a0d1e}
 *{touch-action:manipulation;box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font:400 16px/1.4 system-ui,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
-body{padding-bottom:32px;overflow-x:hidden}
+html,body{background:var(--bg);color:var(--text);font:400 16px/1.35 ui-rounded,"SF Pro Rounded",system-ui,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 button,input,select{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;text-align:left}
-button:active{opacity:.7}
-:focus-visible{outline:2px solid var(--laser);outline-offset:2px}
+button{border:0;background:none;padding:0;text-align:left;cursor:pointer}
+button:active{opacity:.65}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 [hidden]{display:none!important}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-header{position:relative;height:308px;overflow:hidden}
-#sky{position:absolute;inset:0;width:100%;height:100%}
-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-.top{position:absolute;z-index:2;left:20px;right:8px;top:12px;display:flex;justify-content:space-between;align-items:center}
-.top h1{font-size:20px;font-weight:600;text-shadow:0 1px 8px #000}
-.top p{color:#d3dde0;font-size:14px;text-shadow:0 1px 6px #000}
-.icon{width:48px;height:48px;display:grid;place-items:center;border-radius:24px}
-.power{position:absolute;z-index:2;left:50%;bottom:14px;margin-left:-38px;width:76px;height:76px;border-radius:38px;display:grid;place-items:center;background:var(--raise);border:1px solid var(--line);color:var(--dim)}
-.power[aria-pressed=true]{background:var(--laser);border-color:var(--laser);color:var(--ink)}
-main{padding:8px 20px 0;display:grid;gap:28px}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+.veil{position:fixed;inset:0;background:linear-gradient(rgba(12,16,36,.1) 0,rgba(12,16,36,.12) 170px,rgba(12,16,36,.86) 330px,var(--bg) 460px)}
+.app{position:relative;max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 20px calc(20px + env(safe-area-inset-bottom))}
+header{display:flex;flex-direction:column;justify-content:space-between;min-height:236px;flex:1 0 236px;max-height:340px}
+.menu{align-self:flex-end;width:48px;height:48px;margin:6px -10px 0 0;display:grid;place-items:center;border-radius:24px}
+.now{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:auto;padding-bottom:22px}
+.now h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 18px rgba(12,16,36,.7)}
+.now p{color:var(--dim);margin-top:4px;min-height:22px}
+.now p button{color:var(--text);text-decoration:underline;text-underline-offset:4px;padding:12px 12px 12px 0;margin:-12px 0}
+.power{flex:none;width:72px;height:72px;border-radius:36px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--dim);transition:background .25s,color .25s}
+.power[aria-pressed=true]{background:var(--a);border-color:transparent;color:var(--ink)}
+main{display:grid;gap:18px}
 main>*{min-width:0}
-h2{font-size:17px;font-weight:600;margin-bottom:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.row h2{margin:0}
-.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
-.p{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-size:13px;line-height:1.25;color:var(--dim)}
-.p i{display:block;width:60px;height:60px;border-radius:30px;margin:0 auto 7px;outline:2px solid transparent;outline-offset:2px}
-.p[aria-pressed=true]{color:var(--text)}
-.p[aria-pressed=true] i{outline-color:var(--laser)}
-.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.t{min-height:60px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--dim);display:flex;align-items:center;gap:9px;font-size:15px}
-.t b{flex:none;width:11px;height:11px;border-radius:6px;border:2px solid var(--c);background:none}
-.t[aria-pressed=true]{color:var(--text);background:var(--raise);border-color:var(--c)}
+.presets{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:4px 16px 0;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.presets::-webkit-scrollbar{display:none}
+.p{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.2;color:var(--dim);scroll-snap-align:start}
+.p i{display:grid;place-items:center;width:60px;height:60px;border-radius:30px;margin:4px 0 9px;outline:2px solid transparent;outline-offset:3px;font-style:normal}
+.p span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%}
+.p[aria-pressed=true]{color:var(--text);font-weight:600}
+.p[aria-pressed=true] i{outline-color:var(--text)}
+.p .add{border:1.5px dashed var(--line);color:var(--text)}
+.mix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mix.one{grid-template-columns:repeat(2,1fr)}
+.t{min-height:52px;border-radius:16px;background:var(--glass);color:var(--dim);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;border:1.5px solid transparent;transition:background .15s}
+.t b{flex:none;width:12px;height:12px;border-radius:6px;border:2px solid var(--c)}
+.t[aria-pressed=true]{color:var(--text);border-color:var(--c)}
 .t[aria-pressed=true] b{background:var(--c)}
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;min-height:44px;text-align:center;border-radius:10px;color:var(--dim)}
-.seg button[aria-pressed=true]{background:var(--raise);color:var(--text)}
-.off{opacity:.38;pointer-events:none}
-.list{background:var(--card);border:1px solid var(--line);border-radius:14px}
-.list>button,.list>div{width:100%;min-height:58px;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.motion{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.line{display:flex;align-items:center;gap:16px}
+.line .seg{flex:1}
+.seg{display:flex;background:var(--glass);border-radius:16px;padding:4px}
+.seg button{flex:1;min-height:44px;text-align:center;border-radius:12px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--a);color:var(--ink);font-weight:600}
+.off{opacity:.35;pointer-events:none}
+.extras{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:6px}
+.extras button{min-height:60px;padding:8px 12px 8px 0;font-weight:600}
+.extras button+button{border-left:1px solid var(--line);padding-left:16px}
+.extras small{display:block;color:var(--dim);font-size:14px;font-weight:400;margin-top:2px}
+.list{border-radius:16px;background:var(--glass)}
+.list>div{min-height:54px;padding:10px 16px;display:flex;align-items:center;gap:12px}
 .list>*+*{border-top:1px solid var(--line)}
 .list small{color:var(--dim);font-size:14px}
-.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.link{color:var(--laser);min-height:44px;padding:0 4px;display:inline-flex;align-items:center}
-.btn{min-height:52px;border-radius:14px;padding:0 20px;background:var(--raise);text-align:center;font-weight:600;width:100%}
-.btn.main{background:var(--laser);color:var(--ink)}
-.btn.bad{color:#ff8f86;background:none}
-.dim{color:var(--dim)}
-.note{font-size:14px;color:var(--dim)}
-#connect{padding:8px 20px 0;display:grid;gap:18px}
-#connect h2{font-size:22px;margin-bottom:6px}
-.shade{position:fixed;inset:0;background:rgba(3,6,8,.6);z-index:9;display:flex;align-items:flex-end}
-.sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-height:92vh;overflow:auto;padding:22px 20px 26px;display:grid;gap:18px}
+.grow{flex:1;min-width:0}
+.btn{min-height:52px;border-radius:26px;padding:0 22px;background:var(--glass);text-align:center;font-weight:600;width:100%}
+.btn.main{background:var(--text);color:var(--ink)}
+.btn.bad{color:#ff9d94;background:none}
+.dim,.note{color:var(--dim)}.note{font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#connect{flex:none;display:grid;gap:14px;padding:0 0 8px}
+#connect h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.01em}
+#connect ol{padding-left:22px;color:var(--dim);display:grid;gap:8px}
+#connect .btn:first-of-type{margin-top:8px}
+.shade{position:fixed;inset:0;background:rgba(6,8,20,.62);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border-radius:28px 28px 0 0;width:100%;max-width:500px;max-height:90vh;max-height:90dvh;overflow:auto;padding:24px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:18px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
 .shade.see{background:none}
-.sheet h2{font-size:20px;margin:0}
-.sl{display:grid;grid-template-columns:86px 1fr 46px;align-items:center;gap:10px;min-height:46px}
+.sheet h2{font-size:24px;font-weight:700}
+.sl{display:grid;grid-template-columns:70px 1fr 46px;align-items:center;gap:10px;min-height:46px}
 .sl output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c,var(--laser)) var(--v,0%),var(--line) var(--v,0%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:13px;background:var(--text);margin-top:-10px}
-input[type=text],select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;user-select:text;-webkit-user-select:text}
-.sw{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
-.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:var(--text);transition:transform .15s}
-[aria-checked=true] .sw{background:var(--laser)}
-[aria-checked=true] .sw:after{transform:translateX(20px);background:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c,var(--a)) var(--v,0%),var(--line) var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:14px;background:var(--text);margin-top:-10px}
+input[type=text],select{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;user-select:text;-webkit-user-select:text}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;transition:background .15s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:var(--text);transition:transform .15s}
+[aria-checked=true] .sw{background:var(--a)}
+[aria-checked=true] .sw:after{transform:translateX(20px)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--dim)}
-.chips button[aria-pressed=true]{border-color:var(--laser);color:var(--text);background:var(--raise)}
-#toast{position:fixed;left:20px;right:20px;top:16px;z-index:20;background:var(--text);color:#10181c;border-radius:12px;padding:14px 16px;text-align:center}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid transparent;background:var(--glass);color:var(--dim)}
+.chips button[aria-pressed=true]{border-color:var(--a);color:var(--text)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);top:calc(14px + env(safe-area-inset-top));z-index:20;background:var(--text);color:var(--ink);border-radius:24px;padding:12px 20px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:700px) and (min-height:760px){.shade{align-items:center}.sheet{border-radius:28px}}
 </style></head><body>
+<canvas id="sky" aria-hidden="true"></canvas><div class="veil"></div>
+<div class="app">
 <header>
-  <canvas id="sky"></canvas>
-  <div class="top"><div><h1>Sky Lite</h1><p id="status" role="status">Starting</p></div>
-    <button class="icon" id="menu" aria-label="Light settings" hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button></div>
-  <button class="power" id="power" aria-label="Power" aria-pressed="false" hidden><svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 3v8M6.6 6.6a7.6 7.6 0 1 0 10.8 0"/></svg></button>
+  <button class="menu" id="menu" aria-label="Light settings" hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
+  <div class="now" id="now" hidden><div><h1 id="title" role="status"></h1><p id="sub"></p></div>
+  <button class="power" id="power" aria-label="Power" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 3v8M6.6 6.6a7.6 7.6 0 1 0 10.8 0"/></svg></button></div>
 </header>
 
 <section id="connect">
-  <div><h2 id="cTitle"></h2><p class="dim" id="cText"></p></div>
+  <h1 id="cTitle"></h1><div class="dim" id="cText"></div>
   <p id="cStep" role="status" hidden></p>
-  <button class="btn main" id="cBtn"></button><button class="btn" id="cLog" hidden>Copy activity log</button>
+  <button class="btn main" id="cBtn"></button>
+  <button class="btn" id="cGet" hidden>Get Bluefy</button>
+  <button class="btn" id="cLog" hidden>Copy activity log</button>
 </section>
 
 <main id="controls" hidden>
-  <section><h2>Effects</h2><div class="presets" id="presets"></div></section>
-  <section>
-    <h2>Mix</h2>
-    <p class="note" id="mixNote" style="margin:-6px 0 12px" hidden></p>
-    <div class="toggles" id="mix"></div>
-  </section>
-  <section id="brightBox"><h2>Brightness</h2><div class="seg" id="bright"></div></section>
-  <section><div class="row" style="margin-bottom:6px"><h2>My effects</h2><button class="link" id="newFx">New effect</button></div>
-    <div class="list" id="mine"></div><p class="note" id="mineNone">Set your own color levels and save them on the light, up to ten.</p></section>
-  <section><div class="list">
-    <button id="openTimer"><span class="grow">Timers<br><small id="timerSum"></small></span><svg width="20" height="20" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-    <button id="openCycle"><span class="grow">Effect cycle<br><small id="cycleSum"></small></span><svg width="20" height="20" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-  </div></section>
+  <section class="presets" id="presets" aria-label="Effects"></section>
+  <section aria-label="Colors and motion"><div id="mix"></div></section>
+  <section class="line" id="brightBox"><span>Brightness</span><div class="seg" id="bright"></div></section>
+  <section class="extras"><button id="openTimer">Timers<small id="timerSum"></small></button><button id="openCycle">Effect cycle<small id="cycleSum"></small></button></section>
 </main>
+</div>
 <div class="shade" id="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="alert" hidden></div>
 
@@ -156,19 +169,19 @@ const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return
 async function withTime(p,ms,what){let t;try{return await Promise.race([p,new Promise((_,n)=>t=setTimeout(()=>n(new Error(what+" timed out")),ms))])}finally{clearTimeout(t)}}
 function dropped(){log("disconnected");const was=L.key&&phase==="ready";L.key=null;if(was)App.state("lost","")}
 
+function use(d){if(L.dev!==d){d.addEventListener("gattserverdisconnected",()=>{if(L.dev===d)dropped()});L.dev=d}L.adv=null}
 async function choose(){
   let d;try{d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[uid(10)],optionalManufacturerData:[0x0211]})}
   catch(e){log("chooser "+e);App.state(/cancel|NotFound/i.test(e.name+e.message)?"start":"scan_failed","");return}
-  if(L.dev!==d){d.addEventListener("gattserverdisconnected",()=>{if(L.dev===d)dropped()});L.dev=d}
-  L.adv=null;log("chose "+JSON.stringify(d.name)+" "+d.id);
+  use(d);log("chose "+JSON.stringify(d.name)+" "+d.id);
   join()}
 
-async function join(){
+async function join(max=3){
   const run=++L.run,d=L.dev,gone=()=>run!==L.run;App.state("connecting","");
-  for(let n=1;n<=3;n++){
+  for(let n=1;n<=max;n++){
     try{await connect(d,gone);return}
     catch(e){if(gone())return;log("failed: "+(e&&e.message||e));L.key=null;try{d.gatt.disconnect()}catch(x){}
-      if(e&&e.stop||n===3){App.state(e&&e.stop||"failed","");return}
+      if(e&&e.stop||n===max){if(max===1)L.dev=null;App.state(max===1?"start":e&&e.stop||"failed","");return}
       await wait(900);if(gone())return}}}
 
 async function connect(d,gone){
@@ -229,7 +242,7 @@ async function connect(d,gone){
       if(near>=0){await wait(700);for(let v=near;v>=Math.max(0,near-5)&&!ok;v--){hit=null;ok=await tryOne(v,800);live()}}}
     L.probe=null;if(!ok)throw Object.assign(new Error("no answer to commands"),{stop:"silent"});
     log("sending address "+hexs(L.mr))}
-  mem.set("light"+d.id,{name,mr:L.mr,dest:L.dest,ok:1});
+  mem.set("light"+d.id,{name,mr:L.mr,dest:L.dest,ok:1});mem.set("known",d.id);
   App.state("ready",d.id+"|-1");pump(key)}
 
 async function pump(key){let bad=0;while(L.key===key){if(L.q.length){const p=L.q.shift();try{await L.put(p);log("tx "+hexs(p));bad=0;await wait(320);continue}catch(e){log("tx "+e.message);if(++bad<4)L.q.unshift(p)}}await wait(30)}}
@@ -320,51 +333,63 @@ function cycleNext(done){if(!cyc)return;const i=done+1;if(i>2){cyc=null;return}
   send(0x50,i,...Array.from({length:8},(_,k)=>cyc[i*8+k]||0))}
 
 /* ---- drawing the page ---- */
-const PICK="In the list, choose telink_mesh0, or a 12-character code of letters and numbers.";
-const BLINK="hold the light's power button until it blinks six times";
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1, HOME=navigator.standalone===true;
+const PICK="pick <b>telink_mesh0</b>, or a 12-character code", BLINK="hold the light's power button until it blinks six times";
 const CONNECT={
-  start:["Connect your light",`Plug it in, then ${BLINK}. ${PICK}`,"Choose light"],
-  browser:["Open this page in Bluefy","This browser can't use Bluetooth. Install the free Bluefy browser from the App Store, then open this same address in it.","Get Bluefy"],
-  connecting:["Connecting","Keep the phone near the light and this page open."],
-  failed:["Couldn't connect",`Close the old Blisslights app on every phone, unplug the light for ten seconds, then try again.`,"Try again"],
+  start:["Connect your light",`<ol><li>Plug it in, then ${BLINK}.</li><li>Tap Choose light and ${PICK}.</li></ol>`,"Choose light"],
+  again:["Your light is ready to connect",`Tap Connect and ${PICK}. If it isn't listed, ${BLINK}.`,"Connect"],
+  browser:!IOS?["Open this page in Chrome","This browser can't use Bluetooth. Chrome or Edge on this computer can.",""]:
+    HOME?["Open your remote","It runs in Bluefy, because Apple's own browser can't reach Bluetooth lights. After the first time, this icon goes straight there.","Open in Bluefy"]:
+    ["Put Sky Remote on your Home Screen","<ol><li>Tap the Share button, then Add to Home Screen.</li><li>Tap the new icon. It opens your remote in Bluefy.</li></ol>","Open in Bluefy now"],
+  connecting:["Connecting","Keep the phone near the light."],
+  failed:["Couldn't connect","Close the remote on your other devices, unplug the light for ten seconds, then try again.","Try again"],
   rejected:["The light refused the sign-in",`To clear its old pairing, ${BLINK}. Then choose it again.`,"Choose light"],
-  wrong:["That isn't a Sky Lite 2.0",PICK,"Choose light"],
-  silent:["The light isn't answering","It accepted the sign-in but sent nothing back. Unplug it for ten seconds and try again. If this keeps happening, copy the activity log below and send it to whoever is fixing the app.","Try again"],
+  wrong:["That isn't a Sky Lite 2.0",`Try again and ${PICK}.`,"Choose light"],
+  silent:["The light isn't answering","Unplug it for ten seconds and try again. If this keeps happening, copy the activity log and send it to whoever is fixing the app.","Try again"],
   lost:["Connection lost","The light went out of range or lost power, or the phone was locked.","Reconnect"],
-  scan_failed:["Bluetooth isn't ready","Turn on Bluetooth, and allow it for Bluefy in the iPhone's Settings app. Then try again.","Choose light"]
+  scan_failed:["Bluetooth isn't ready","Turn on Bluetooth and allow it for this browser in Settings. Then try again.","Choose light"]
 };
+function toBluefy(){mem.set("handoff",1);location.href="bluefy://open?url="+encodeURIComponent(location.origin+location.pathname)}
 let stepText="";
 function draw(){
   const live=phase==="ready";
-  $("controls").hidden=$("power").hidden=$("menu").hidden=!live;$("connect").hidden=live;
+  $("controls").hidden=$("now").hidden=$("menu").hidden=!live;$("connect").hidden=live;
   if(!live){
-    const c=CONNECT[phase]||CONNECT.start;
-    $("cTitle").textContent=c[0];$("cText").textContent=c[1];$("cBtn").hidden=!c[2];$("cBtn").textContent=c[2]||"";
+    document.documentElement.style.removeProperty("--a");
+    const c=(phase==="start"&&mem.get("known"))?CONNECT.again:CONNECT[phase]||CONNECT.start;
+    $("cTitle").textContent=c[0];$("cText").innerHTML=c[1];$("cBtn").hidden=!c[2];$("cBtn").textContent=c[2]||"";
+    $("cGet").hidden=phase!=="browser"||!IOS;
     $("cStep").hidden=phase!=="connecting"||!stepText;$("cStep").textContent=stepText;
     $("cLog").hidden=!/^(failed|rejected|wrong|silent|scan_failed)$/.test(phase);
-    $("status").textContent=phase==="connecting"?"Connecting":"Not connected";
     paint();return}
-  const on=isOn(),cycle=S.loop>0;
+  const on=isOn(),cycle=S.loop>0,own=S.scene>=10&&!cycle;
+  tint();
   $("power").setAttribute("aria-pressed",on);
-  $("status").textContent=S.scene<0?"Connected":!on?"Off":cycle?"Cycling effects":nameOf(S.scene);
-  $("presets").innerHTML=PRESETS.map(([id,n])=>{const g=GUESS[id],c=`rgb(${g.slice(0,3)})`;
-    const star=g[3]?"radial-gradient(circle at 30% 35%,#8effb0 0 1.5px,transparent 2px),radial-gradient(circle at 66% 28%,#8effb0 0 1px,transparent 1.6px),radial-gradient(circle at 58% 68%,#8effb0 0 1.5px,transparent 2px),radial-gradient(circle at 34% 72%,#8effb0 0 1px,transparent 1.6px),":"";
-    const neb=id===9?"conic-gradient(#ff3b3b,#ffe03b,#3bff6c,#3bd4ff,#6a3bff,#ff3b3b)":id===3?"#10191a":`radial-gradient(circle at 40% 60%,${c},#0b1417 85%)`;
-    return `<button class="p" data-scene="${id}" aria-pressed="${on&&!cycle&&S.scene===id}"><i style="background:${star}${neb}"></i>${n}</button>`}).join("");
-  const T=[["l","Stars","#6df09a"],...(rgb()?[["r","Red","#ff6b62"],["g","Green","#4fd36f"],["b","Blue","#5c9dff"]]:[["b","Nebula","#5c9dff"]]),["m","Rotation","#c9d6db"],["f","Breathing","#c9d6db"]];
-  const locked=!on||cycle, auto=S.scene===9;
-  $("mix").innerHTML=T.map(([k,n,c])=>`<button class="t${locked||!S.known||auto&&k!=="m"?" off":""}" style="--c:${c}" data-mix="${k}" aria-pressed="${!!S[k]}"><b></b>${n}</button>`).join("");
-  $("mixNote").hidden=!(locked||auto);
-  $("mixNote").textContent=!on?"Turn the light on to change the mix.":cycle?"Turn off Effect cycle to change the mix.":"RGB auto picks its own colors.";
+  $("title").textContent=S.scene<0?"Connected":!on?"Off":cycle?"Effect cycle":nameOf(S.scene);
+  const every=(LOOPS.find(l=>l[0]===S.loop)||[0,S.loop*10+" s"])[1];
+  $("sub").innerHTML=!on?"":cycle?`Changes every ${every}`:own&&S.diy[S.scene]?`<button data-edit="${S.scene}">Edit effect</button>`:"";
+  const ids=Object.keys(S.diy).map(Number),box=$("presets"),x=box.scrollLeft;
+  const disc=(g,id)=>{const star=g[3]?"radial-gradient(circle at 30% 35%,#9dffbd 0 1.5px,transparent 2px),radial-gradient(circle at 66% 28%,#9dffbd 0 1px,transparent 1.6px),radial-gradient(circle at 58% 68%,#9dffbd 0 1.5px,transparent 2px),radial-gradient(circle at 34% 72%,#9dffbd 0 1px,transparent 1.6px),":"";
+    return star+(id===9?"conic-gradient(#ff5b5b,#ffd95b,#5bff8c,#5bcfff,#8a6bff,#ff5b5b)":!(g[0]||g[1]||g[2])?"#1c2346":`radial-gradient(circle at 40% 60%,rgb(${g.slice(0,3)}),#141a38 95%)`)};
+  const tile=(id,g)=>`<button class="p" data-scene="${id}" aria-pressed="${on&&!cycle&&S.scene===id}"><i style="background:${disc(g,id)}"></i><span>${esc(nameOf(id))}</span></button>`;
+  box.innerHTML=PRESETS.map(([id])=>tile(id,GUESS[id])).join("")
+    +ids.map(id=>{const d=S.diy[id];return tile(id,rgb()?[d.r,d.g,d.b,d.l]:[0,d.b*.4|0,d.b,d.l])}).join("")
+    +(ids.length<10?`<button class="p" id="newFx"><i class="add"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>New effect</span></button>`:"");
+  box.scrollLeft=x;
+  if(shown!==S.scene){shown=S.scene;const b=box.querySelector('[aria-pressed=true]');if(b)box.scrollTo({left:b.offsetLeft-box.clientWidth/2+39,behavior:x?"smooth":"auto"})}
+  const locked=!on||cycle||!S.known,auto=S.scene===9;
+  const tg=([k,n,c])=>`<button class="t${locked||auto&&k!=="m"?" off":""}" style="--c:${c}" data-mix="${k}" aria-pressed="${!!S[k]}"><b></b>${n}</button>`;
+  $("mix").innerHTML=`<div class="mix${rgb()?"":" one"}">${[["l","Stars","#7df5a6"],...(rgb()?[["r","Red","#ff7a70"],["g","Green","#35d06a"],["b","Blue","#6f9bff"]]:[["b","Nebula","#6f9bff"]])].map(tg).join("")}</div><div class="motion">${[["m","Rotation","#f5f1e8"],["f","Breathing","#f5f1e8"]].map(tg).join("")}</div>`;
   $("bright").innerHTML=[[1,"Low"],[2,"Medium"],[3,"High"]].map(([v,n])=>`<button data-bright="${v}" aria-pressed="${S.bright===v}">${n}</button>`).join("");
-  $("brightBox").className=locked||!S.known?"off":"";
-  const ids=Object.keys(S.diy).map(Number);
-  $("mine").hidden=!ids.length;$("mineNone").hidden=!!ids.length;$("newFx").hidden=ids.length>=10;
-  $("mine").innerHTML=ids.map(id=>{const d=S.diy[id];return `<div><button class="grow row" data-scene="${id}" aria-pressed="${on&&S.scene===id}" style="justify-content:flex-start;min-height:44px"><span style="flex:none;width:30px;height:30px;border-radius:15px;background:rgb(${rgb()?[d.r,d.g,d.b]:[0,d.b*.4|0,d.b]});outline:2px solid ${on&&S.scene===id?"var(--laser)":"var(--line)"};outline-offset:2px"></span><span class="grow">${esc(nameOf(id))}</span></button><button class="link" data-edit="${id}">Edit</button></div>`}).join("");
-  $("timerSum").textContent=[S.off?`Off after ${S.off} h`:"",S.on?`on after ${S.on} h`:""].filter(Boolean).join(", ").replace(/^o/,"O")||"None set";
-  $("cycleSum").textContent=cycle?`Changes every ${(LOOPS.find(l=>l[0]===S.loop)||[0,S.loop*10+" s"])[1]}`:"Off";
+  $("brightBox").className="line"+(locked?" off":"");
+  $("timerSum").textContent=S.off&&S.on?`Off ${S.off} h, on ${S.on} h`:S.off?`Off after ${S.off} h`:S.on?`On after ${S.on} h`:"None set";
+  $("cycleSum").textContent=cycle?`Every ${every}`:"Off";
   $("openTimer").className=$("openCycle").className=S.cfg?"":"off";
   paint()}
+let shown=null;
+/* Buttons take the color the light is showing. */
+function tint(){const s=look();let c=[143,166,255];if(s&&S.scene!==9&&!(S.loop>0)){c=rgb()?[s.r,s.g,s.b]:[0,s.b*.35,s.b];const m=Math.max(...c);c=m>20?c.map(v=>v/m*255):s.l?[80,255,140]:c}
+  document.documentElement.style.setProperty("--a",`rgb(${c.map(v=>Math.round(v*.58+255*.42))})`)}
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 
 /* ---- sheets ---- */
@@ -388,7 +413,7 @@ function editor(id){
    <div class="two"><button class="btn" id="fxNo">Cancel</button><button class="btn main" id="fxYes">Save effect</button></div>
    ${old?'<button class="btn bad" id="fxDel">Delete effect</button>':""}`,
    ()=>{C.endPreview();back>0?C.scene(back):back===0&&C.off()},true);
-  const push=()=>{C.preview(d);paint()};
+  const push=()=>{C.preview(d);tint();paint()};
   $("sheet").querySelectorAll("input[type=range]").forEach(i=>{fill(i);i.oninput=()=>{d[i.dataset.k]=Math.round(i.value*2.55);i.nextElementSibling.textContent=i.value+"%";fill(i);push()}});
   $("fxM").onclick=e=>{flip(e.currentTarget);d.m=checked("fxM")?255:0;push()};
   $("fxF").onclick=e=>{flip(e.currentTarget);d.f=checked("fxF")?1:0;push()};
@@ -411,7 +436,7 @@ function timers(){
 function cycleSheet(){
   const all=[...PRESETS.map(p=>p[0]),...Object.keys(S.diy).map(Number)];
   let pick=(store["cycle"+S.mac]||all).filter(i=>all.includes(i)),t=S.loop||2;
-  sheet(`<h2>Effect cycle</h2><p class="dim">Plays the effects you choose, one after another.</p>
+  sheet(`<h2>Effect cycle</h2><p class="dim">Plays the effects you pick, one after another.</p>
    <div><p style="margin-bottom:8px">Change every</p><div class="seg" id="cT">${LOOPS.map(([v,n])=>`<button data-t="${v}">${n}</button>`).join("")}</div></div>
    <div class="chips" id="cE">${all.map(i=>`<button data-e="${i}">${esc(nameOf(i))}</button>`).join("")}</div>
    <button class="btn main" id="yes">${S.loop?"Update cycle":"Start cycle"}</button>
@@ -428,7 +453,7 @@ function menu(){
    <button class="btn" id="mLog">Copy activity log</button><p class="note" style="margin-top:-8px">If something doesn't work, copy this and send it to whoever is fixing the app.</p>
    <button class="btn" id="mSwitch">Use a different light</button>`);
   $("mLog").onclick=()=>N.copyLog();
-  $("mSwitch").onclick=()=>{closeSheet(true);N.disconnect();phase="start";S=fresh();draw();App.scan()}}
+  $("mSwitch").onclick=()=>{closeSheet(true);N.disconnect();mem.set("known",null);phase="start";S=fresh();draw();App.scan()}}
 
 /* ---- taps ---- */
 document.addEventListener("click",e=>{
@@ -438,32 +463,35 @@ document.addEventListener("click",e=>{
   else if(d.bright){S.bright=+d.bright;C.mix()}
   else if(d.edit)editor(+d.edit)});
 $("power").onclick=()=>isOn()?C.off():C.scene(S.last||1);
-$("newFx").onclick=()=>editor();$("openTimer").onclick=timers;$("openCycle").onclick=cycleSheet;$("menu").onclick=menu;
+$("presets").addEventListener("click",e=>{if(e.target.closest("#newFx"))editor()});$("openTimer").onclick=timers;$("openCycle").onclick=cycleSheet;$("menu").onclick=menu;
 $("shade").onclick=e=>{if(e.target===$("shade"))closeSheet()};
-$("cBtn").onclick=()=>{if(phase==="browser")location.href="https://apps.apple.com/app/id1492822055";else if(/^(failed|silent|lost)$/.test(phase)){tries=0;N.again()}else App.scan()};
-$("cLog").onclick=()=>N.copyLog();
-function logSheet(t){sheet(`<h2>Activity log</h2><textarea readonly style="width:100%;height:50vh;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text">${esc(t)}</textarea><button class="btn" id="no">Close</button>`);$("no").onclick=()=>closeSheet()}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(phase==="lost"&&L.dev){tries=0;N.again()}paint()}});
+$("cBtn").onclick=()=>{if(phase==="browser")toBluefy();else if(/^(failed|silent|lost)$/.test(phase)){tries=0;N.again()}else App.scan()};
+$("cLog").onclick=()=>N.copyLog();$("cGet").onclick=()=>location.href="https://apps.apple.com/app/id1492822055";
+function logSheet(t){sheet(`<h2>Activity log</h2><textarea readonly style="width:100%;height:50vh;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text">${esc(t)}</textarea><button class="btn" id="no">Close</button>`);$("no").onclick=()=>closeSheet()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(phase==="browser"&&HOME&&mem.get("handoff"))toBluefy();if(phase==="lost"&&L.dev){tries=0;N.again()}paint()}});
 
 /* ---- the sky drawing mirrors what the light is doing ---- */
 const cv=$("sky"),g=cv.getContext("2d");let ang=0,last=0,raf=0,W=0,H=0,seed=7;
 const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const STARS=Array.from({length:120},()=>[Math.sqrt(rnd())*1.05,rnd()*6.283,.5+rnd()*1.3]);
 const BLOBS=Array.from({length:9},()=>[rnd()*.75,rnd()*6.283,.32+rnd()*.4,rnd()]);
-function size(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);paint()}
-function look(){if(draft)return draft;if(phase!=="ready")return{r:0,g:22,b:46,l:60,m:255,f:0,dim:1};if(!isOn())return null;
+function size(){const r=Math.min(1.5,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);paint()}
+function look(){if(draft)return draft;if(phase!=="ready")return{r:60,g:40,b:190,l:150,m:255,f:0,dim:1};if(!isOn())return null;
   if(S.known&&!S.loop)return S;const q=GUESS[S.scene]||GUESS[1];return{r:q[0],g:q[1],b:q[2],l:q[3],m:S.m,f:S.scene===2?1:0}}
 function frame(t){raf=0;const dt=Math.min(60,t-last);last=t;const s=look();g.clearRect(0,0,W,H);if(!s)return;
   if(s.m)ang+=dt*.00006;let k=(s.dim||draft?1:[0,.5,.75,1][S.bright]||1)*(s.f?.55+.45*Math.sin(t/900):1);
   let r=s.r,gr=rgb()?s.g:s.b*.35,b=s.b;if(!rgb())r=0;
   if(S.scene===9&&!draft&&phase==="ready"){const h=t/2500;r=128+127*Math.sin(h);gr=128+127*Math.sin(h+2.1);b=128+127*Math.sin(h+4.2)}
-  const R=Math.max(W,H)*.62,cx=W/2,cy=H*.46;g.globalCompositeOperation="lighter";
+  const R=Math.max(W*.62,300),cx=W/2,cy=Math.min(H*.24,190);g.globalCompositeOperation="lighter";
   for(const[d,a,q,v]of BLOBS){const x=cx+Math.cos(a+ang)*d*R,y=cy+Math.sin(a+ang)*d*R,z=q*R,p=g.createRadialGradient(x,y,0,x,y,z),m=.5+.5*v;
     p.addColorStop(0,`rgba(${r*m|0},${gr*(1.2-m*.5)|0},${b|0},${.42*k})`);p.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=p;g.fillRect(x-z,y-z,2*z,2*z)}
   if(s.l){g.fillStyle=`rgba(142,255,176,${s.l/255*(.35+.65*k)})`;for(const[d,a,q]of STARS){g.beginPath();g.arc(cx+Math.cos(a-ang*1.6)*d*R,cy+Math.sin(a-ang*1.6)*d*R,q,0,7);g.fill()}}
   g.globalCompositeOperation="source-over";
-  if(!document.hidden&&scrollY<300&&(s.m||s.f||S.scene===9)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)raf=requestAnimationFrame(frame)}
+  if(!document.hidden&&(s.m||s.f||S.scene===9)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)raf=requestAnimationFrame(frame)}
 function paint(){if(!raf&&W)raf=requestAnimationFrame(frame)}
 addEventListener("resize",size);addEventListener("scroll",paint,{passive:true});
 phase=navigator.bluetooth?"start":"browser";draw();size();
+if(phase==="browser"&&HOME&&mem.get("handoff"))toBluefy();
+// Skip the picker where the browser remembers the light (not every browser can).
+if(phase==="start"&&mem.get("known")&&navigator.bluetooth.getDevices)navigator.bluetooth.getDevices().then(l=>{const d=l.find(x=>x.id===mem.get("known"));if(d&&phase==="start"&&!L.dev){use(d);join(1)}}).catch(e=>log("getDevices "+e.message));
 </script></body></html>
