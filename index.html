@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b1013"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sky Remote</title>
+<style>
+:root{--bg:#0b1013;--card:#141b1f;--raise:#1e272c;--line:#2a353b;--text:#e9eff1;--dim:#93a3aa;--laser:#6df09a;--ink:#07210f;--warn:#ffb86b}
+*{touch-action:manipulation;box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font:400 16px/1.4 system-ui,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+body{padding-bottom:32px;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;text-align:left}
+button:active{opacity:.7}
+:focus-visible{outline:2px solid var(--laser);outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:relative;height:308px;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.top{position:absolute;z-index:2;left:20px;right:8px;top:12px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:20px;font-weight:600;text-shadow:0 1px 8px #000}
+.top p{color:#d3dde0;font-size:14px;text-shadow:0 1px 6px #000}
+.icon{width:48px;height:48px;display:grid;place-items:center;border-radius:24px}
+.power{position:absolute;z-index:2;left:50%;bottom:14px;margin-left:-38px;width:76px;height:76px;border-radius:38px;display:grid;place-items:center;background:var(--raise);border:1px solid var(--line);color:var(--dim)}
+.power[aria-pressed=true]{background:var(--laser);border-color:var(--laser);color:var(--ink)}
+main{padding:8px 20px 0;display:grid;gap:28px}
+main>*{min-width:0}
+h2{font-size:17px;font-weight:600;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row h2{margin:0}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.p{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-size:13px;line-height:1.25;color:var(--dim)}
+.p i{display:block;width:60px;height:60px;border-radius:30px;margin:0 auto 7px;outline:2px solid transparent;outline-offset:2px}
+.p[aria-pressed=true]{color:var(--text)}
+.p[aria-pressed=true] i{outline-color:var(--laser)}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.t{min-height:60px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--dim);display:flex;align-items:center;gap:9px;font-size:15px}
+.t b{flex:none;width:11px;height:11px;border-radius:6px;border:2px solid var(--c);background:none}
+.t[aria-pressed=true]{color:var(--text);background:var(--raise);border-color:var(--c)}
+.t[aria-pressed=true] b{background:var(--c)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;text-align:center;border-radius:10px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--text)}
+.off{opacity:.38;pointer-events:none}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.list>button,.list>div{width:100%;min-height:58px;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.list>*+*{border-top:1px solid var(--line)}
+.list small{color:var(--dim);font-size:14px}
+.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.link{color:var(--laser);min-height:44px;padding:0 4px;display:inline-flex;align-items:center}
+.btn{min-height:52px;border-radius:14px;padding:0 20px;background:var(--raise);text-align:center;font-weight:600;width:100%}
+.btn.main{background:var(--laser);color:var(--ink)}
+.btn.bad{color:#ff8f86;background:none}
+.dim{color:var(--dim)}
+.note{font-size:14px;color:var(--dim)}
+#connect{padding:8px 20px 0;display:grid;gap:18px}
+#connect h2{font-size:22px;margin-bottom:6px}
+.shade{position:fixed;inset:0;background:rgba(3,6,8,.6);z-index:9;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-height:92vh;overflow:auto;padding:22px 20px 26px;display:grid;gap:18px}
+.shade.see{background:none}
+.sheet h2{font-size:20px;margin:0}
+.sl{display:grid;grid-template-columns:86px 1fr 46px;align-items:center;gap:10px;min-height:46px}
+.sl output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c,var(--laser)) var(--v,0%),var(--line) var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:13px;background:var(--text);margin-top:-10px}
+input[type=text],select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;user-select:text;-webkit-user-select:text}
+.sw{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:var(--text);transition:transform .15s}
+[aria-checked=true] .sw{background:var(--laser)}
+[aria-checked=true] .sw:after{transform:translateX(20px);background:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--dim)}
+.chips button[aria-pressed=true]{border-color:var(--laser);color:var(--text);background:var(--raise)}
+#toast{position:fixed;left:20px;right:20px;top:16px;z-index:20;background:var(--text);color:#10181c;border-radius:12px;padding:14px 16px;text-align:center}
+</style></head><body>
+<header>
+  <canvas id="sky"></canvas>
+  <div class="top"><div><h1>Sky Lite</h1><p id="status" role="status">Starting</p></div>
+    <button class="icon" id="menu" aria-label="Light settings" hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button></div>
+  <button class="power" id="power" aria-label="Power" aria-pressed="false" hidden><svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 3v8M6.6 6.6a7.6 7.6 0 1 0 10.8 0"/></svg></button>
+</header>
+
+<section id="connect">
+  <div><h2 id="cTitle"></h2><p class="dim" id="cText"></p></div>
+  <p id="cStep" role="status" hidden></p>
+  <button class="btn main" id="cBtn"></button><button class="btn" id="cLog" hidden>Copy activity log</button>
+</section>
+
+<main id="controls" hidden>
+  <section><h2>Effects</h2><div class="presets" id="presets"></div></section>
+  <section>
+    <h2>Mix</h2>
+    <p class="note" id="mixNote" style="margin:-6px 0 12px" hidden></p>
+    <div class="toggles" id="mix"></div>
+  </section>
+  <section id="brightBox"><h2>Brightness</h2><div class="seg" id="bright"></div></section>
+  <section><div class="row" style="margin-bottom:6px"><h2>My effects</h2><button class="link" id="newFx">New effect</button></div>
+    <div class="list" id="mine"></div><p class="note" id="mineNone">Set your own color levels and save them on the light, up to ten.</p></section>
+  <section><div class="list">
+    <button id="openTimer"><span class="grow">Timers<br><small id="timerSum"></small></span><svg width="20" height="20" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="openCycle"><span class="grow">Effect cycle<br><small id="cycleSum"></small></span><svg width="20" height="20" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div></section>
+</main>
+<div class="shade" id="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ---- Bluetooth: Telink mesh login and encryption over Web Bluetooth ---- */
+const SBOX=new Uint8Array(256);(()=>{let p=1,q=1;do{p=p^(p<<1&255)^(p&128?27:0);q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;SBOX[p]=(q^(q<<1|q>>7)^(q<<2|q>>6)^(q<<3|q>>5)^(q<<4|q>>4)^99)&255}while(p!==1);SBOX[0]=99})();
+const T0=new Int32Array(256),T1=new Int32Array(256),T2=new Int32Array(256),T3=new Int32Array(256);
+for(let i=0;i<256;i++){const s=SBOX[i],d=(s<<1^(s&128?283:0))&255,t=d^s,w=d<<24|s<<16|s<<8|t;T0[i]=w;T1[i]=w>>>8|w<<24;T2[i]=w>>>16|w<<16;T3[i]=w>>>24|w<<8}
+function schedule(k){const w=new Int32Array(44);for(let i=0;i<4;i++)w[i]=k[4*i]<<24|k[4*i+1]<<16|k[4*i+2]<<8|k[4*i+3];
+  let c=1;for(let i=4;i<44;i++){let t=w[i-1];if(i%4===0){t=SBOX[t>>>16&255]<<24|SBOX[t>>>8&255]<<16|SBOX[t&255]<<8|SBOX[t>>>24];t^=c<<24;c=(c<<1^(c&128?283:0))&255}w[i]=w[i-4]^t}return w}
+const rev=a=>Uint8Array.from(a).reverse();
+/* Telink reverses key, input and output */
+function aes(key,inp){const w=schedule(rev(key)),b=rev(inp),s=[0,1,2,3].map(i=>(b[4*i]<<24|b[4*i+1]<<16|b[4*i+2]<<8|b[4*i+3])^w[i]);
+  for(let r=1;r<10;r++){const n=[0,1,2,3].map(i=>T0[s[i]>>>24]^T1[s[(i+1)&3]>>>16&255]^T2[s[(i+2)&3]>>>8&255]^T3[s[(i+3)&3]&255]^w[4*r+i]);s.splice(0,4,...n)}
+  const o=new Uint8Array(16);for(let i=0;i<4;i++){const v=(SBOX[s[i]>>>24]<<24|SBOX[s[(i+1)&3]>>>16&255]<<16|SBOX[s[(i+2)&3]>>>8&255]<<8|SBOX[s[(i+3)&3]&255])^w[40+i];o[4*i]=v>>>24;o[4*i+1]=v>>>16;o[4*i+2]=v>>>8;o[4*i+3]=v}
+  return o.reverse()}
+const pad=a=>{const r=new Uint8Array(16);r.set(Array.from(a).slice(0,16));return r};
+const txt=s=>new TextEncoder().encode(s);
+const xor=(a,b)=>pad(a).map((v,i)=>v^pad(b)[i]);
+const hexs=a=>Array.from(a,v=>v.toString(16).padStart(2,"0")).join("");
+const PASS=txt("123");
+const proof=(name,rnd8)=>aes(pad(rnd8),xor(name,PASS)).slice(0,8);
+function tag(key,nonce,body){const b=pad(nonce);b[8]=body.length;const c=aes(key,b);body.forEach((v,i)=>c[i]^=v);return aes(key,c)}
+function crypt(key,nonce,body){const c=aes(key,pad([0,...nonce]));return body.map((v,i)=>v^c[i])}
+function command(key,mr,seq,dest,params){const s=[seq&255,seq>>8&255,seq>>16&255],n=[...mr.slice(0,4),1,...s],
+  body=pad([dest&255,dest>>8,0xf0,0x11,2,...params]).slice(0,15);return Uint8Array.from([...s,...tag(key,n,body).slice(0,2),...crypt(key,n,body)])}
+function opened(key,mr,p){if(p.length<20)return null;const n=[...mr.slice(0,3),...p.slice(0,5)],b=crypt(key,n,p.slice(7,20)),t=tag(key,n,b);
+  return t[0]===p[5]&&t[1]===p[6]?b:null}
+
+/* iOS hides the light's address, but three bytes of it are mixed into every message the light sends.
+   We hold the session key, so trying all 16.7 million values against one message finds them. */
+async function findAddress(key,p,tell){
+  const w=schedule(rev(key)),b=rev(pad([0,0,0,0,...p.slice(0,5)])),W=i=>b[4*i]<<24|b[4*i+1]<<16|b[4*i+2]<<8|b[4*i+3];
+  const a0=W(0)^w[0],a1=W(1)^w[1],a2=W(2)^w[2],base=W(3)^w[3],want=(p[9]^2)<<16|(p[8]^0x11)<<8;let t=performance.now();
+  for(let m=0;m<16777216;m++){
+    let x0=a0,x1=a1,x2=a2,x3=base^(m<<8);
+    for(let r=4;r<40;r+=4){const y0=T0[x0>>>24]^T1[x1>>>16&255]^T2[x2>>>8&255]^T3[x3&255]^w[r],y1=T0[x1>>>24]^T1[x2>>>16&255]^T2[x3>>>8&255]^T3[x0&255]^w[r+1],
+      y2=T0[x2>>>24]^T1[x3>>>16&255]^T2[x0>>>8&255]^T3[x1&255]^w[r+2];x3=T0[x3>>>24]^T1[x0>>>16&255]^T2[x1>>>8&255]^T3[x2&255]^w[r+3];x0=y0;x1=y1;x2=y2}
+    const o=(SBOX[x0>>>16&255]<<16|SBOX[x1>>>8&255]<<8)^w[43]&0xffff00;
+    if(o===want){const mr=[m&255,m>>8&255,m>>16&255];if(opened(key,mr,p))return mr}
+    if((m&16383)===0&&performance.now()-t>40){tell(m/16777216);await new Promise(r=>setTimeout(r));t=performance.now();if(!L.key)return null}
+  }return null}
+
+const uid=n=>`00010203-0405-0607-0809-0a0b0c0d19${n}`, wait=ms=>new Promise(r=>setTimeout(r,ms));
+const L={dev:null,key:null,run:0,q:[],busy:false,log:[],seq:1,mr:null,dest:0,raw:null,wake:null,adv:null};
+const log=s=>{L.log.push((performance.now()/1000).toFixed(2)+" "+s);if(L.log.length>600)L.log.splice(0,200)};
+log(navigator.userAgent);
+const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+async function withTime(p,ms,what){let t;try{return await Promise.race([p,new Promise((_,n)=>t=setTimeout(()=>n(new Error(what+" timed out")),ms))])}finally{clearTimeout(t)}}
+function dropped(){log("disconnected");const was=L.key&&phase==="ready";L.key=null;if(was)App.state("lost","")}
+
+async function choose(){
+  let d;try{d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[uid(10)],optionalManufacturerData:[0x0211]})}
+  catch(e){log("chooser "+e);App.state(/cancel|NotFound/i.test(e.name+e.message)?"start":"scan_failed","");return}
+  if(L.dev!==d){d.addEventListener("gattserverdisconnected",()=>{if(L.dev===d)dropped()});L.dev=d}
+  L.adv=null;log("chose "+JSON.stringify(d.name)+" "+d.id);
+  join()}
+
+async function join(){
+  const run=++L.run,d=L.dev,gone=()=>run!==L.run;App.state("connecting","");
+  for(let n=1;n<=3;n++){
+    try{await connect(d,gone);return}
+    catch(e){if(gone())return;log("failed: "+(e&&e.message||e));L.key=null;try{d.gatt.disconnect()}catch(x){}
+      if(e&&e.stop||n===3){App.state(e&&e.stop||"failed","");return}
+      await wait(900);if(gone())return}}}
+
+async function connect(d,gone){
+  const step=t=>{if(!gone())App.step(t)};
+  L.key=null;L.raw=null;L.q=[];
+  if(d.watchAdvertisements&&!L.adv){ // not available everywhere; saves the search below when it is
+    const on=e=>{const m=e.manufacturerData&&e.manufacturerData.get(0x0211);if(m&&m.byteLength>=11)L.adv=[2,3,4,5].map(i=>m.getUint8(i))};
+    try{d.addEventListener("advertisementreceived",on);await withTime(d.watchAdvertisements(),800,"advert");await wait(600)}catch(e){log("advert "+e.message)}
+    d.removeEventListener("advertisementreceived",on);log("advert address "+(L.adv?hexs(L.adv):"none"))}
+  const g=await withTime(d.gatt.connect(),15000,"connect");log("connected, name "+JSON.stringify(d.name));
+  let s;try{s=await withTime(g.getPrimaryService(uid(10)),10000,"service")}catch(e){log(""+e);throw Object.assign(new Error("not a Sky Lite"),/timed/.test(e.message)?{}:{stop:"wrong"})}
+  const pair=await s.getCharacteristic(uid(14)),cmd=await s.getCharacteristic(uid(12)),note=await s.getCharacteristic(uid(11));
+
+  step("Signing in to the light");
+  const saved=mem.get("light"+d.id)||{},names=[...new Set([saved.name,d.name,"telink_mesh0","out_of_mesh"].filter(Boolean))];let key=null,name;
+  for(name of names){
+    const mine=crypto.getRandomValues(new Uint8Array(8)),nm=txt(name);
+    await withTime(pair.writeValue(Uint8Array.from([12,...mine,...proof(nm,mine)])),6000,"login");
+    const v=await withTime(pair.readValue(),6000,"login reply"),r=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+    log("login as "+name+" -> "+r[0]);
+    if(r[0]===13&&r.length>=17){const theirs=r.slice(1,9);if(hexs(proof(nm,theirs))===hexs(r.slice(9,17))){key=aes(xor(nm,PASS),[...mine,...theirs]);break}log("reply did not match")}}
+  if(!key)throw Object.assign(new Error("login rejected"),{stop:"rejected"});
+  if(gone())throw new Error("stopped");
+  L.key=key;L.mr=null;L.seq=1+Math.floor(Math.random()*0xfffff0);
+
+  const got=p=>{if(L.key!==key||p.length<20)return;if(!L.mr){L.raw=p;if(L.wake)L.wake();return}
+    const b=opened(key,L.mr,p);if(!b){log("rx unreadable "+hexs(p));return}
+    log("rx "+b[0].toString(16)+" "+hexs(b.slice(3)));
+    if(b[0]===0xeb){const h=hexs(b.slice(3));if(L.probe)L.probe(h);else App.reply(h)}};
+  note.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value;got(new Uint8Array(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength)))});
+  try{await withTime(note.startNotifications(),5000,"notify")}catch(e){log("notify "+e.message)}
+  const poke=async()=>{try{await withTime(note.writeValue(Uint8Array.from([1])),3000,"poke")}catch(e){log("poke "+e.message)}};
+  await poke();
+
+  // One message from the light is enough to find its address.
+  for(let i=0;i<5&&!L.raw;i++){if(i)await poke();await new Promise(r=>{L.wake=r;setTimeout(r,1500)})}
+  L.wake=null;if(gone()||L.key!==key)throw new Error("stopped");
+  const first=L.raw;let mr=null;log("first message "+(first?hexs(first):"none"));
+  const guess=[saved.mr,L.adv].filter(Boolean);
+  if(first){mr=guess.find(m=>opened(key,m,first))||null;
+    if(!mr){step("First-time setup, 0%");const t=performance.now();mr=await findAddress(key,first,f=>step(`First-time setup, ${Math.round(f*100)}%`));log("address search "+Math.round(performance.now()-t)+" ms "+(mr?hexs(mr):"nothing"))}
+  }else mr=guess[0]||null;
+  if(gone()||L.key!==key)throw new Error("stopped");
+  if(!mr)throw Object.assign(new Error("no address"),{stop:"silent"});
+  L.mr=mr.slice();L.dest=first?first[3]|first[4]<<8:saved.dest||0;
+  if(first){const b=opened(key,L.mr,first);log("first message op "+b[0].toString(16)+" from "+L.dest+" "+hexs(b.slice(3)));if(!L.dest&&b[0]===0xdc)L.dest=b[3]}
+
+  // A fourth address byte is used only when sending. Ask for the light's status until it answers.
+  L.put=async params=>{L.seq=L.seq%0xffffff+1;const p=command(key,L.mr,L.seq,L.dest,params);
+    if(cmd.writeValueWithoutResponse)await cmd.writeValueWithoutResponse(p);else await cmd.writeValue(p)};
+  if(L.mr.length<4||!saved.ok){
+    step("Finishing setup");let hit=null;
+    const likely=[...new Set([L.mr[3],0x38].filter(v=>v!==undefined))],tryOne=async(v,ms)=>{L.mr[3]=v;await L.put([0x44,0xff]);await new Promise(r=>{const t=setTimeout(r,ms);L.probe=h=>{if(h.startsWith("44ff")){hit=v;clearTimeout(t);r()}}});return hit!==null};
+    const live=()=>{if(gone()||L.key!==key)throw new Error("stopped")};
+    let ok=false;for(const v of likely)for(let i=0;i<3&&!ok;i++){ok=await tryOne(v,900);live()}
+    if(!ok){let near=-1;for(let v=0;v<256&&near<0;v++){if(await tryOne(v,140))near=v;live();if(v%16===0)step(`Finishing setup, ${Math.round(v/2.56)}%`)}
+      if(near<0){await wait(600);if(hit!==null)near=255}
+      if(near>=0){await wait(700);for(let v=near;v>=Math.max(0,near-5)&&!ok;v--){hit=null;ok=await tryOne(v,800);live()}}}
+    L.probe=null;if(!ok)throw Object.assign(new Error("no answer to commands"),{stop:"silent"});
+    log("sending address "+hexs(L.mr))}
+  mem.set("light"+d.id,{name,mr:L.mr,dest:L.dest,ok:1});
+  App.state("ready",d.id+"|-1");pump(key)}
+
+async function pump(key){let bad=0;while(L.key===key){if(L.q.length){const p=L.q.shift();try{await L.put(p);log("tx "+hexs(p));bad=0;await wait(320);continue}catch(e){log("tx "+e.message);if(++bad<4)L.q.unshift(p)}}await wait(30)}}
+
+const N={
+  scan(){if(!navigator.bluetooth){App.state("browser","");return}choose()},
+  again(){if(L.dev)join();else N.scan()},
+  disconnect(){L.run++;L.key=null;const d=L.dev;L.dev=null;try{d&&d.gatt.disconnect()}catch(e){}},
+  send(h){if(!L.key)return;const p=h.match(/../g).map(x=>parseInt(x,16)),z=L.q[L.q.length-1];
+    if(z&&z[0]===p[0]&&(p[0]===0x47||p[0]===0x45&&z[1]===p[1]))L.q.pop();L.q.push(p)},
+  load:()=>JSON.stringify(mem.get("sky")||{}),save:j=>mem.set("sky",JSON.parse(j)),
+  async copyLog(){const t=L.log.join("\n");try{await navigator.clipboard.writeText(t);toast("Log copied")}catch(e){logSheet(t)}}
+};
+
+const PRESETS=[[1,"Stars and nebula"],[2,"Fading"],[3,"Stars"],[4,"Nebula"],[5,"Ocean"],[6,"Space"],[8,"Sunrise"],[9,"RGB auto"]];
+// Only for the drawing until the light reports its real levels.
+const GUESS={1:[0,40,255,255],2:[0,60,255,255],3:[0,0,0,255],4:[0,60,255,0],5:[0,190,255,255],6:[150,0,255,255],8:[255,80,0,255],9:[0,120,255,255]};
+const LOOPS=[[1,"10 s"],[2,"20 s"],[3,"30 s"],[6,"1 min"],[12,"2 min"]];
+let store={}; try{store=JSON.parse(N.load())||{}}catch(e){}
+store.names=store.names||{};
+const save=()=>N.save(JSON.stringify(store));
+const fresh=()=>({scene:-1,last:1,r:0,g:0,b:0,l:0,m:255,f:0,bright:3,known:false,cfg:false,on:0,off:0,def:0,loop:0,isLoop:0,ver:"",type:-1,diy:{},mac:""});
+let S=fresh(), phase="start", draft=null, tries=0;
+
+const hx=a=>a.map(v=>(v&255).toString(16).padStart(2,"0")).join("");
+const send=(...a)=>N.send(hx(a));
+const rgb=()=>!(S.type>=0&&S.type!==3&&S.type!==4);
+const isOn=()=>S.scene!==0;
+const pct=v=>Math.round(v/2.55);
+const nameOf=id=>{const p=PRESETS.find(x=>x[0]===id);return p?p[1]:(store.names[S.mac+id]||"My effect "+(id-9))};
+
+let toastT; function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,3200)}
+
+/* ---- questions the light answers one at a time ---- */
+let asks=[],asking=null,askT;
+function ask(){if(asking||!asks.length)return;asking=asks.shift();asking.n=(asking.n||0)+1;N.send(asking.hex);
+  askT=setTimeout(()=>{const a=asking;asking=null;if(a.n<3)asks.unshift(a);else if(a.need)noReply();ask()},1300)}
+function answered(h){if(asking&&h.startsWith(asking.reply)){clearTimeout(askT);asking=null;ask()}}
+function sync(){asks=[{hex:"44ff",reply:"44ff",need:1},{hex:"48",reply:"48"}];
+  for(let i=10;i<20;i++)asks.push({hex:hx([0x44,i]),reply:hx([0x44,i])});
+  asks.push({hex:"44fb",reply:"44fb"});ask()}
+function noReply(){toast("The light joined but isn't answering. Controls may still work.")}
+let ledT; function askLevels(ms){clearTimeout(ledT);ledT=setTimeout(()=>{if(phase==="ready"&&!asks.some(a=>a.hex==="48")){asks.push({hex:"48",reply:"48"});ask()}},ms)}
+
+/* ---- commands ---- */
+const C={
+  scene(id){S.scene=id;if(id)S.last=id;S.known=false;S.loop=0;S.isLoop=0;send(0x41,id,0);askLevels(700);draw()},
+  off(){S.scene=0;send(0x41,0,1);draw()},
+  mix(){if(S.known)send(0x47,S.r,S.g,S.b,S.l,S.m,S.bright,S.f);draw()},
+  config(){send(0x40,0xff,S.m,S.bright,S.on,S.off,S.def,Math.max(0,S.scene),S.loop,S.isLoop);draw()},
+  preview(d){send(0x45,1,...level(d),0,0)},
+  endPreview(){send(0x45,0,0,0,0,0,0,0,0,0)},
+  store(id,d){send(0x40,id,1,...level(d),0)},
+  erase(id){send(0x40,id,0,0,0,0,0,0,0,0)}
+};
+const level=d=>rgb()?[d.r,d.g,d.b,d.l,d.m,d.f]:[d.b,d.b,d.b,d.l,d.m,d.f];
+
+/* ---- called by the Bluetooth code ---- */
+const App=window.App={
+  step(t){stepText=t;draw()},
+  state(s,d){
+    if(s==="connecting")stepText="";
+    if(s==="ready"){const[mac,type]=d.split("|");S=fresh();S.mac=mac;S.type=+type;phase=s;setTimeout(()=>{if(phase==="ready")tries=0},8000);closeSheet(true);asking=null;clearTimeout(askT);sync();draw();return}
+    asks=[];asking=null;clearTimeout(askT);
+    if(s==="lost"&&phase==="ready"&&tries<2){tries++;closeSheet(true);N.again();return}
+    if(s!=="connecting")closeSheet(true);
+    phase=s;draw()},
+  reply(h){
+    const p=h.match(/../g).map(x=>parseInt(x,16)); 
+    if(p[0]===0x44&&p[1]===0xff||p[0]===0x40&&p[1]===0xff){
+      const c=p.slice(2);S.m=c[0];S.bright=c[1]||3;S.on=c[2];S.off=c[3];S.def=c[4];S.scene=c[5];if(c[5])S.last=c[5];S.loop=c[6];S.isLoop=c[7];S.cfg=true;
+      if(p[0]===0x40)cycleNext(-1)}
+    else if(p[0]===0x44&&p[1]===0xfd)S.type=p[2];
+    else if(p[0]===0x44&&p[1]===0xfb)S.ver=String.fromCharCode(...p.slice(2,9).filter(c=>c>32&&c<127));
+    else if(p[0]===0x44&&p[1]>=10&&p[1]<20){if(p[2]===1)S.diy[p[1]]={r:p[3],g:p[4],b:p[5],l:p[6],m:p[7],f:p[8]?1:0};else delete S.diy[p[1]]}
+    else if(p[0]===0x48){[S.r,S.g,S.b,S.l,S.m]=p.slice(1,6);S.bright=p[6]||S.bright;S.f=p[7]?1:0;S.known=true}
+    else if(p[0]===0x41){S.scene=p[1];if(p[1]){S.last=p[1];S.loop=0;S.isLoop=0}}
+    else if(p[0]===0x49){if(p[3]<20){if(p[3]!==S.scene){S.known=false;askLevels(500)}S.scene=p[3];if(p[3])S.last=p[3]}S.loop=p[8]}
+    else if(p[0]===0x50)cycleNext(p[1]);
+    answered(h);draw()},
+  scan(){N.scan()},
+  back(){if(!$("shade").hidden){closeSheet();return true}return false}
+};
+
+/* The cycle's effect list goes over in three groups of eight. */
+let cyc=null;
+function cycleNext(done){if(!cyc)return;const i=done+1;if(i>2){cyc=null;return}
+  send(0x50,i,...Array.from({length:8},(_,k)=>cyc[i*8+k]||0))}
+
+/* ---- drawing the page ---- */
+const PICK="In the list, choose telink_mesh0, or a 12-character code of letters and numbers.";
+const BLINK="hold the light's power button until it blinks six times";
+const CONNECT={
+  start:["Connect your light",`Plug it in, then ${BLINK}. ${PICK}`,"Choose light"],
+  browser:["Open this page in Bluefy","This browser can't use Bluetooth. Install the free Bluefy browser from the App Store, then open this same address in it.","Get Bluefy"],
+  connecting:["Connecting","Keep the phone near the light and this page open."],
+  failed:["Couldn't connect",`Close the old Blisslights app on every phone, unplug the light for ten seconds, then try again.`,"Try again"],
+  rejected:["The light refused the sign-in",`To clear its old pairing, ${BLINK}. Then choose it again.`,"Choose light"],
+  wrong:["That isn't a Sky Lite 2.0",PICK,"Choose light"],
+  silent:["The light isn't answering","It accepted the sign-in but sent nothing back. Unplug it for ten seconds and try again. If this keeps happening, copy the activity log below and send it to whoever is fixing the app.","Try again"],
+  lost:["Connection lost","The light went out of range or lost power, or the phone was locked.","Reconnect"],
+  scan_failed:["Bluetooth isn't ready","Turn on Bluetooth, and allow it for Bluefy in the iPhone's Settings app. Then try again.","Choose light"]
+};
+let stepText="";
+function draw(){
+  const live=phase==="ready";
+  $("controls").hidden=$("power").hidden=$("menu").hidden=!live;$("connect").hidden=live;
+  if(!live){
+    const c=CONNECT[phase]||CONNECT.start;
+    $("cTitle").textContent=c[0];$("cText").textContent=c[1];$("cBtn").hidden=!c[2];$("cBtn").textContent=c[2]||"";
+    $("cStep").hidden=phase!=="connecting"||!stepText;$("cStep").textContent=stepText;
+    $("cLog").hidden=!/^(failed|rejected|wrong|silent|scan_failed)$/.test(phase);
+    $("status").textContent=phase==="connecting"?"Connecting":"Not connected";
+    paint();return}
+  const on=isOn(),cycle=S.loop>0;
+  $("power").setAttribute("aria-pressed",on);
+  $("status").textContent=S.scene<0?"Connected":!on?"Off":cycle?"Cycling effects":nameOf(S.scene);
+  $("presets").innerHTML=PRESETS.map(([id,n])=>{const g=GUESS[id],c=`rgb(${g.slice(0,3)})`;
+    const star=g[3]?"radial-gradient(circle at 30% 35%,#8effb0 0 1.5px,transparent 2px),radial-gradient(circle at 66% 28%,#8effb0 0 1px,transparent 1.6px),radial-gradient(circle at 58% 68%,#8effb0 0 1.5px,transparent 2px),radial-gradient(circle at 34% 72%,#8effb0 0 1px,transparent 1.6px),":"";
+    const neb=id===9?"conic-gradient(#ff3b3b,#ffe03b,#3bff6c,#3bd4ff,#6a3bff,#ff3b3b)":id===3?"#10191a":`radial-gradient(circle at 40% 60%,${c},#0b1417 85%)`;
+    return `<button class="p" data-scene="${id}" aria-pressed="${on&&!cycle&&S.scene===id}"><i style="background:${star}${neb}"></i>${n}</button>`}).join("");
+  const T=[["l","Stars","#6df09a"],...(rgb()?[["r","Red","#ff6b62"],["g","Green","#4fd36f"],["b","Blue","#5c9dff"]]:[["b","Nebula","#5c9dff"]]),["m","Rotation","#c9d6db"],["f","Breathing","#c9d6db"]];
+  const locked=!on||cycle, auto=S.scene===9;
+  $("mix").innerHTML=T.map(([k,n,c])=>`<button class="t${locked||!S.known||auto&&k!=="m"?" off":""}" style="--c:${c}" data-mix="${k}" aria-pressed="${!!S[k]}"><b></b>${n}</button>`).join("");
+  $("mixNote").hidden=!(locked||auto);
+  $("mixNote").textContent=!on?"Turn the light on to change the mix.":cycle?"Turn off Effect cycle to change the mix.":"RGB auto picks its own colors.";
+  $("bright").innerHTML=[[1,"Low"],[2,"Medium"],[3,"High"]].map(([v,n])=>`<button data-bright="${v}" aria-pressed="${S.bright===v}">${n}</button>`).join("");
+  $("brightBox").className=locked||!S.known?"off":"";
+  const ids=Object.keys(S.diy).map(Number);
+  $("mine").hidden=!ids.length;$("mineNone").hidden=!!ids.length;$("newFx").hidden=ids.length>=10;
+  $("mine").innerHTML=ids.map(id=>{const d=S.diy[id];return `<div><button class="grow row" data-scene="${id}" aria-pressed="${on&&S.scene===id}" style="justify-content:flex-start;min-height:44px"><span style="flex:none;width:30px;height:30px;border-radius:15px;background:rgb(${rgb()?[d.r,d.g,d.b]:[0,d.b*.4|0,d.b]});outline:2px solid ${on&&S.scene===id?"var(--laser)":"var(--line)"};outline-offset:2px"></span><span class="grow">${esc(nameOf(id))}</span></button><button class="link" data-edit="${id}">Edit</button></div>`}).join("");
+  $("timerSum").textContent=[S.off?`Off after ${S.off} h`:"",S.on?`on after ${S.on} h`:""].filter(Boolean).join(", ").replace(/^o/,"O")||"None set";
+  $("cycleSum").textContent=cycle?`Changes every ${(LOOPS.find(l=>l[0]===S.loop)||[0,S.loop*10+" s"])[1]}`:"Off";
+  $("openTimer").className=$("openCycle").className=S.cfg?"":"off";
+  paint()}
+const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* ---- sheets ---- */
+let onClose=null,see=false;
+function sheet(html,closed,clear){$("sheet").innerHTML=html;$("shade").hidden=false;$("shade").className="shade"+(clear?" see":"");onClose=closed||null;document.body.style.overflow="hidden";$("sheet").scrollTop=0}
+function closeSheet(silent){if($("shade").hidden)return;$("shade").hidden=true;document.body.style.overflow="";const f=onClose;onClose=null;draft=null;if(f&&!silent)f();draw()}
+const sw=(id,label,on)=>`<button class="row" role="switch" id="${id}" aria-checked="${!!on}" style="min-height:48px;width:100%"><span>${label}</span><span class="sw"></span></button>`;
+const checked=id=>$(id).getAttribute("aria-checked")==="true";
+const flip=el=>el.setAttribute("aria-checked",el.getAttribute("aria-checked")!=="true");
+function fill(el){el.style.setProperty("--v",100*(el.value-el.min)/(el.max-el.min)+"%")}
+
+function editor(id){
+  const old=id?S.diy[id]:null,back=S.scene;
+  if(!id){id=[10,11,12,13,14,15,16,17,18,19].find(i=>!S.diy[i]);if(!id)return}
+  const d=draft=old?{...old}:{r:255,g:0,b:255,l:255,m:255,f:0};
+  const rows=[...(rgb()?[["r","Red","#ff6b62"],["g","Green","#4fd36f"],["b","Blue","#5c9dff"]]:[["b","Nebula","#5c9dff"]]),["l","Stars","#6df09a"]];
+  sheet(`<h2>${old?"Edit effect":"New effect"}</h2>
+   <input type="text" id="fxName" maxlength="24" aria-label="Effect name" placeholder="Name" value="${old?esc(nameOf(id)):""}">
+   <div>${rows.map(([k,n,c])=>`<label class="sl"><span>${n}</span><input type="range" min="0" max="100" value="${pct(d[k])}" data-k="${k}" style="--c:${c}"><output>${pct(d[k])}%</output></label>`).join("")}
+   ${sw("fxM","Rotation",d.m)}${sw("fxF","Breathing",d.f)}</div>
+   <div class="two"><button class="btn" id="fxNo">Cancel</button><button class="btn main" id="fxYes">Save effect</button></div>
+   ${old?'<button class="btn bad" id="fxDel">Delete effect</button>':""}`,
+   ()=>{C.endPreview();back>0?C.scene(back):back===0&&C.off()},true);
+  const push=()=>{C.preview(d);paint()};
+  $("sheet").querySelectorAll("input[type=range]").forEach(i=>{fill(i);i.oninput=()=>{d[i.dataset.k]=Math.round(i.value*2.55);i.nextElementSibling.textContent=i.value+"%";fill(i);push()}});
+  $("fxM").onclick=e=>{flip(e.currentTarget);d.m=checked("fxM")?255:0;push()};
+  $("fxF").onclick=e=>{flip(e.currentTarget);d.f=checked("fxF")?1:0;push()};
+  $("fxNo").onclick=()=>closeSheet();
+  $("fxYes").onclick=()=>{store.names[S.mac+id]=$("fxName").value.trim()||nameOf(id);save();S.diy[id]={...d};C.store(id,d);C.endPreview();closeSheet(true);C.scene(id);toast("Saved on the light")};
+  if(old)$("fxDel").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to delete";return}
+    delete S.diy[id];delete store.names[S.mac+id];save();C.erase(id);C.endPreview();closeSheet(true);C.scene(back>0&&back!==id?back:1);toast("Effect deleted")};
+  push()}
+
+function timers(){
+  const all=[...PRESETS.map(p=>p[0]),...Object.keys(S.diy).map(Number)];
+  const row=(id,label,v)=>`<div>${sw(id,label,v)}<label class="sl" style="grid-template-columns:1fr 56px"><input type="range" id="${id}R" min="1" max="24" value="${v||6}" aria-label="${label}, hours"><output id="${id}O">${v||6} h</output></label></div>`;
+  sheet(`<h2>Timers</h2>${row("tOff","Turn off after",S.off)}${row("tOn","Turn on after",S.on)}
+   <label>Effect when it turns on<select id="tFx" style="margin-top:8px">${all.map(i=>`<option value="${i}"${i===S.def?" selected":""}>${esc(nameOf(i))}</option>`).join("")}</select></label>
+   <div class="two"><button class="btn" id="no">Cancel</button><button class="btn main" id="yes">Save timers</button></div>`);
+  ["tOff","tOn"].forEach(k=>{const r=$(k+"R"),show=()=>r.parentElement.classList.toggle("off",!checked(k));fill(r);show();r.oninput=()=>{$(k+"O").textContent=r.value+" h";fill(r)};$(k).onclick=e=>{flip(e.currentTarget);show()}});
+  $("no").onclick=()=>closeSheet();
+  $("yes").onclick=()=>{S.off=checked("tOff")?+$("tOffR").value:0;S.on=checked("tOn")?+$("tOnR").value:0;S.def=+$("tFx").value;C.config();closeSheet();toast("Timers saved on the light")}}
+
+function cycleSheet(){
+  const all=[...PRESETS.map(p=>p[0]),...Object.keys(S.diy).map(Number)];
+  let pick=(store["cycle"+S.mac]||all).filter(i=>all.includes(i)),t=S.loop||2;
+  sheet(`<h2>Effect cycle</h2><p class="dim">Plays the effects you choose, one after another.</p>
+   <div><p style="margin-bottom:8px">Change every</p><div class="seg" id="cT">${LOOPS.map(([v,n])=>`<button data-t="${v}">${n}</button>`).join("")}</div></div>
+   <div class="chips" id="cE">${all.map(i=>`<button data-e="${i}">${esc(nameOf(i))}</button>`).join("")}</div>
+   <button class="btn main" id="yes">${S.loop?"Update cycle":"Start cycle"}</button>
+   <button class="btn" id="no">${S.loop?"Stop cycle":"Cancel"}</button>`);
+  const show=()=>{$("cT").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===t));$("cE").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",pick.includes(+b.dataset.e)))};show();
+  $("cT").onclick=e=>{const b=e.target.closest("button");if(b){t=+b.dataset.t;show()}};
+  $("cE").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.e;pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];show()};
+  $("no").onclick=()=>{if(S.loop){S.loop=S.isLoop=0;cyc=null;C.config();askLevels(700)}closeSheet()};
+  $("yes").onclick=()=>{if(pick.length<2){toast("Choose at least two effects");return}
+    store["cycle"+S.mac]=pick;save();S.loop=t;S.isLoop=1;if(!S.scene)S.scene=S.last;cyc=pick;C.config();closeSheet()}}
+
+function menu(){
+  sheet(`<h2>Sky Lite</h2><div class="list"><div><span class="grow">Bluetooth address</span><small>${L.mr?"ends "+rev(L.mr.slice(0,3)).reduce((a,v)=>a+(a?":":"")+v.toString(16).padStart(2,"0").toUpperCase(),""):""}</small></div><div><span class="grow">Firmware</span><small>${esc(S.ver)||"Unknown"}</small></div></div>
+   <button class="btn" id="mLog">Copy activity log</button><p class="note" style="margin-top:-8px">If something doesn't work, copy this and send it to whoever is fixing the app.</p>
+   <button class="btn" id="mSwitch">Use a different light</button>`);
+  $("mLog").onclick=()=>N.copyLog();
+  $("mSwitch").onclick=()=>{closeSheet(true);N.disconnect();phase="start";S=fresh();draw();App.scan()}}
+
+/* ---- taps ---- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-scene],[data-mix],[data-bright],[data-edit]");if(!b)return;const d=b.dataset;
+  if(d.scene)C.scene(+d.scene);
+  else if(d.mix){const k=d.mix;S[k]=S[k]?0:k==="f"?1:255;if(!rgb())S.r=S.g=S.b;C.mix()}
+  else if(d.bright){S.bright=+d.bright;C.mix()}
+  else if(d.edit)editor(+d.edit)});
+$("power").onclick=()=>isOn()?C.off():C.scene(S.last||1);
+$("newFx").onclick=()=>editor();$("openTimer").onclick=timers;$("openCycle").onclick=cycleSheet;$("menu").onclick=menu;
+$("shade").onclick=e=>{if(e.target===$("shade"))closeSheet()};
+$("cBtn").onclick=()=>{if(phase==="browser")location.href="https://apps.apple.com/app/id1492822055";else if(/^(failed|silent|lost)$/.test(phase)){tries=0;N.again()}else App.scan()};
+$("cLog").onclick=()=>N.copyLog();
+function logSheet(t){sheet(`<h2>Activity log</h2><textarea readonly style="width:100%;height:50vh;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text">${esc(t)}</textarea><button class="btn" id="no">Close</button>`);$("no").onclick=()=>closeSheet()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(phase==="lost"&&L.dev){tries=0;N.again()}paint()}});
+
+/* ---- the sky drawing mirrors what the light is doing ---- */
+const cv=$("sky"),g=cv.getContext("2d");let ang=0,last=0,raf=0,W=0,H=0,seed=7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const STARS=Array.from({length:120},()=>[Math.sqrt(rnd())*1.05,rnd()*6.283,.5+rnd()*1.3]);
+const BLOBS=Array.from({length:9},()=>[rnd()*.75,rnd()*6.283,.32+rnd()*.4,rnd()]);
+function size(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);paint()}
+function look(){if(draft)return draft;if(phase!=="ready")return{r:0,g:22,b:46,l:60,m:255,f:0,dim:1};if(!isOn())return null;
+  if(S.known&&!S.loop)return S;const q=GUESS[S.scene]||GUESS[1];return{r:q[0],g:q[1],b:q[2],l:q[3],m:S.m,f:S.scene===2?1:0}}
+function frame(t){raf=0;const dt=Math.min(60,t-last);last=t;const s=look();g.clearRect(0,0,W,H);if(!s)return;
+  if(s.m)ang+=dt*.00006;let k=(s.dim||draft?1:[0,.5,.75,1][S.bright]||1)*(s.f?.55+.45*Math.sin(t/900):1);
+  let r=s.r,gr=rgb()?s.g:s.b*.35,b=s.b;if(!rgb())r=0;
+  if(S.scene===9&&!draft&&phase==="ready"){const h=t/2500;r=128+127*Math.sin(h);gr=128+127*Math.sin(h+2.1);b=128+127*Math.sin(h+4.2)}
+  const R=Math.max(W,H)*.62,cx=W/2,cy=H*.46;g.globalCompositeOperation="lighter";
+  for(const[d,a,q,v]of BLOBS){const x=cx+Math.cos(a+ang)*d*R,y=cy+Math.sin(a+ang)*d*R,z=q*R,p=g.createRadialGradient(x,y,0,x,y,z),m=.5+.5*v;
+    p.addColorStop(0,`rgba(${r*m|0},${gr*(1.2-m*.5)|0},${b|0},${.42*k})`);p.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=p;g.fillRect(x-z,y-z,2*z,2*z)}
+  if(s.l){g.fillStyle=`rgba(142,255,176,${s.l/255*(.35+.65*k)})`;for(const[d,a,q]of STARS){g.beginPath();g.arc(cx+Math.cos(a-ang*1.6)*d*R,cy+Math.sin(a-ang*1.6)*d*R,q,0,7);g.fill()}}
+  g.globalCompositeOperation="source-over";
+  if(!document.hidden&&scrollY<300&&(s.m||s.f||S.scene===9)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)raf=requestAnimationFrame(frame)}
+function paint(){if(!raf&&W)raf=requestAnimationFrame(frame)}
+addEventListener("resize",size);addEventListener("scroll",paint,{passive:true});
+phase=navigator.bluetooth?"start":"browser";draw();size();
+</script></body></html>
