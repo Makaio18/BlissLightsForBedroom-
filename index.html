@@ -197,7 +197,7 @@ async function connect(d,gone){
   const got=p=>{if(L.key!==key||p.length<20)return;if(!L.mr){L.raw=p;if(L.wake)L.wake();return}
     const b=opened(key,L.mr,p);if(!b){log("rx unreadable "+hexs(p));return}
     log("rx "+b[0].toString(16)+" "+hexs(b.slice(3)));
-    if(b[0]===0xeb){const h=hexs(b.slice(3));if(L.probe)L.probe(h);else App.reply(h)}};
+    if(b[0]===0xea||b[0]===0xeb){const h=hexs(b.slice(3));if(L.probe)L.probe(h);else App.reply(h)}};
   note.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value;got(new Uint8Array(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength)))});
   try{await withTime(note.startNotifications(),5000,"notify")}catch(e){log("notify "+e.message)}
   const poke=async()=>{try{await withTime(note.writeValue(Uint8Array.from([1])),3000,"poke")}catch(e){log("poke "+e.message)}};
